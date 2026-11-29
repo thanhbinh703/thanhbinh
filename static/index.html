@@ -2,41 +2,44 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hunonic Map - Trạng thái thiết bị</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hunonic Map</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #1a1a1a; }
-.login-screen, .app { min-height: 100vh; }
-.login-screen { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-.login-box { background: white; padding: 40px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-.login-box h1 { text-align: center; margin-bottom: 24px; color: #333; }
-.login-box input { width: 100%; padding: 14px; margin-bottom: 16px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
-.login-box button { width: 100%; padding: 14px; background: #667eea; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
-.login-box button:hover { background: #5a67d8; }
-.error { color: #e53e3e; text-align: center; margin-top: 12px; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #1a1a1a; overflow: hidden; }
+.login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; }
+.login-box { background: white; padding: 32px 24px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+.login-box h1 { text-align: center; margin-bottom: 28px; font-size: 26px; }
+.login-box input { width: 100%; padding: 16px; margin-bottom: 16px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 16px; }
+.login-box button { width: 100%; padding: 16px; background: #667eea; color: white; border: none; border-radius: 12px; font-size: 17px; font-weight: 600; }
+.error { color: #e53e3e; text-align: center; margin-top: 12px; font-size: 14px; }
 
-.app { display: none; flex-direction: column; height: 100vh; }
-.header { background: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-.header h2 { font-size: 18px; }
-.controls { display: flex; gap: 10px; align-items: center; }
-.controls button, .controls input { padding: 8px 12px; border-radius: 6px; border: 1px solid #ddd; }
-.controls button { background: #48bb78; color: white; border: none; cursor: pointer; }
-.map-container { flex: 1; position: relative; overflow: auto; background: #e2e8f0; }
-.map { position: relative; width: 100%; min-height: 100%; background-size: contain; background-repeat: no-repeat; background-position: center; }
-.device { position: absolute; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: move; box-shadow: 0 4px 12px rgba(0,0,0,0.3); border: 3px solid white; transition: transform 0.1s; user-select: none; }
+.app { display: none; height: 100vh; flex-direction: column; }
+.header { background: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 10; }
+.header h2 { font-size: 18px; font-weight: 700; }
+.header-actions { display: flex; gap: 8px; }
+.header-actions button, .header-actions label { padding: 10px 14px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-upload { background: #edf2f7; color: #2d3748; }
+.btn-list { background: #48bb78; color: white; }
+.btn-refresh { background: #4299e1; color: white; }
+.btn-logout { background: #f56565; color: white; }
+
+.map-container { flex: 1; position: relative; overflow: auto; background: #e2e8f0; -webkit-overflow-scrolling: touch; }
+.map { position: relative; width: 100%; min-height: 100%; background-size: contain; background-repeat: no-repeat; background-position: top center; }
+
+.device { position: absolute; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); border: 3px solid white; user-select: none; touch-action: none; }
 .device.on { background: #48bb78; }
 .device.off { background: #f56565; }
 .device.offline { background: #a0aec0; }
-.device:hover { transform: scale(1.1); z-index: 10; }
-.device .name { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); font-size: 11px; background: rgba(0,0,0,0.7); color: white; padding: 2px 6px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
-.sidebar { width: 280px; background: white; border-left: 1px solid #e2e8f0; overflow-y: auto; padding: 12px; display: none; }
-.device-list-item { padding: 10px; border-bottom: 1px solid #edf2f7; cursor: pointer; }
-.device-list-item:hover { background: #f7fafc; }
-.status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
-@media (max-width: 768px) {
-  .sidebar { position: absolute; right: 0; top: 60px; bottom: 0; z-index: 20; box-shadow: -2px 0 10px rgba(0,0,0,0.1); }
-}
+.device .name { position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%); font-size: 12px; background: rgba(0,0,0,0.75); color: white; padding: 3px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+
+.sidebar { position: fixed; top: 0; right: -320px; width: 300px; height: 100%; background: white; box-shadow: -4px 0 20px rgba(0,0,0,0.15); z-index: 100; transition: right 0.3s ease; overflow-y: auto; padding: 16px; }
+.sidebar.open { right: 0; }
+.sidebar h3 { margin-bottom: 16px; font-size: 18px; }
+.device-list-item { padding: 14px 10px; border-bottom: 1px solid #edf2f7; display: flex; align-items: center; font-size: 15px; }
+.status-dot { width: 12px; height: 12px; border-radius: 50%; margin-right: 12px; flex-shrink: 0; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90; display: none; }
+.overlay.show { display: block; }
 </style>
 </head>
 <body>
@@ -52,19 +55,23 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
 
 <div class="app" id="app">
   <div class="header">
-    <h2>Bản đồ thiết bị Hunonic</h2>
-    <div class="controls">
-      <input type="file" id="mapUpload" accept="image/*" onchange="uploadMap(event)" />
-      <button onclick="toggleSidebar()">Danh sách</button>
-      <button onclick="refreshDevices()">Làm mới</button>
-      <button onclick="logout()" style="background:#e53e3e">Đăng xuất</button>
+    <h2>Bản đồ thiết bị</h2>
+    <div class="header-actions">
+      <label class="btn-upload">
+        📷 Tải bản đồ
+        <input type="file" id="mapUpload" accept="image/*" onchange="uploadMap(event)" style="display:none">
+      </label>
+      <button class="btn-list" onclick="toggleSidebar()">Danh sách</button>
+      <button class="btn-refresh" onclick="refreshDevices()">↻</button>
+      <button class="btn-logout" onclick="logout()">Thoát</button>
     </div>
   </div>
   <div class="map-container">
     <div class="map" id="map"></div>
   </div>
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
   <div class="sidebar" id="sidebar">
-    <h3 style="margin-bottom:10px">Thiết bị</h3>
+    <h3>Danh sách thiết bị</h3>
     <div id="deviceList"></div>
   </div>
 </div>
@@ -122,9 +129,7 @@ async function loadDevices() {
       renderMap();
       renderList();
     }
-  } catch (e) {
-    console.error(e);
-  }
+  } catch (e) { console.error(e); }
 }
 
 function getStatus(dev) {
@@ -144,10 +149,11 @@ function renderMap() {
     const el = document.createElement("div");
     el.className = "device " + getStatus(dev);
     el.innerHTML = "💡<div class='name'>" + (dev.name || "Thiết bị") + "</div>";
-    const pos = positions[dev.id] || {x: 50 + (idx % 10) * 60, y: 50 + Math.floor(idx / 10) * 70};
+    const pos = positions[dev.id] || {x: 40 + (idx % 6) * 70, y: 40 + Math.floor(idx / 6) * 90};
     el.style.left = pos.x + "px";
     el.style.top = pos.y + "px";
     el.dataset.id = dev.id;
+    el.onclick = () => toggleDevice(dev);
     makeDraggable(el);
     map.appendChild(el);
   });
@@ -160,53 +166,70 @@ function renderList() {
     const color = st === "on" ? "#48bb78" : st === "off" ? "#f56565" : "#a0aec0";
     return `<div class="device-list-item" onclick="focusDevice('${d.id}')">
       <span class="status-dot" style="background:${color}"></span>
-      ${d.name || "Không tên"} <small>(${d.room_name || ""})</small>
+      <div>${d.name || "Không tên"}<br><small style="color:#718096">${d.room_name || ""}</small></div>
     </div>`;
   }).join("");
 }
 
+async function toggleDevice(dev) {
+  const current = getStatus(dev);
+  if (current === "offline") {
+    alert("Thiết bị đang offline");
+    return;
+  }
+  const newAction = current === "on" ? 2 : 1;
+  const payload = {
+    topicsub: dev.topicsub,
+    key: dev.key,
+    iv: dev.iv,
+    user_id: dev.user_id || dev.owner_id,
+    root_type: dev.root_type || "wsdatic3v",
+    action: newAction
+  };
+  try {
+    const res = await fetch("/api/control", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    if (result.status) {
+      setTimeout(loadDevices, 1200);
+    } else {
+      alert("Lỗi: " + (result.message || "Không gửi được lệnh"));
+    }
+  } catch (e) {
+    alert("Lỗi kết nối");
+  }
+}
+
 function makeDraggable(el) {
   let isDown = false, startX, startY, origX, origY;
-  el.addEventListener("mousedown", e => {
+  const start = (clientX, clientY) => {
     isDown = true;
-    startX = e.clientX; startY = e.clientY;
+    startX = clientX; startY = clientY;
     origX = parseInt(el.style.left); origY = parseInt(el.style.top);
     el.style.zIndex = 100;
-  });
-  document.addEventListener("mousemove", e => {
+  };
+  const move = (clientX, clientY) => {
     if (!isDown) return;
-    el.style.left = (origX + e.clientX - startX) + "px";
-    el.style.top = (origY + e.clientY - startY) + "px";
-  });
-  document.addEventListener("mouseup", () => {
-    if (isDown) {
-      isDown = false;
-      el.style.zIndex = "";
-      const id = el.dataset.id;
-      positions[id] = {x: parseInt(el.style.left), y: parseInt(el.style.top)};
-      localStorage.setItem("hunonic_positions", JSON.stringify(positions));
-    }
-  });
-  el.addEventListener("touchstart", e => {
-    isDown = true;
-    const t = e.touches[0];
-    startX = t.clientX; startY = t.clientY;
-    origX = parseInt(el.style.left); origY = parseInt(el.style.top);
-  }, {passive: true});
-  document.addEventListener("touchmove", e => {
+    el.style.left = (origX + clientX - startX) + "px";
+    el.style.top = (origY + clientY - startY) + "px";
+  };
+  const end = () => {
     if (!isDown) return;
-    const t = e.touches[0];
-    el.style.left = (origX + t.clientX - startX) + "px";
-    el.style.top = (origY + t.clientY - startY) + "px";
-  }, {passive: true});
-  document.addEventListener("touchend", () => {
-    if (isDown) {
-      isDown = false;
-      const id = el.dataset.id;
-      positions[id] = {x: parseInt(el.style.left), y: parseInt(el.style.top)};
-      localStorage.setItem("hunonic_positions", JSON.stringify(positions));
-    }
-  });
+    isDown = false;
+    el.style.zIndex = "";
+    const id = el.dataset.id;
+    positions[id] = {x: parseInt(el.style.left), y: parseInt(el.style.top)};
+    localStorage.setItem("hunonic_positions", JSON.stringify(positions));
+  };
+  el.addEventListener("mousedown", e => start(e.clientX, e.clientY));
+  document.addEventListener("mousemove", e => move(e.clientX, e.clientY));
+  document.addEventListener("mouseup", end);
+  el.addEventListener("touchstart", e => { const t = e.touches[0]; start(t.clientX, t.clientY); }, {passive: true});
+  document.addEventListener("touchmove", e => { if (!isDown) return; const t = e.touches[0]; move(t.clientX, t.clientY); }, {passive: true});
+  document.addEventListener("touchend", end);
 }
 
 function uploadMap(e) {
@@ -221,18 +244,19 @@ function uploadMap(e) {
 }
 
 function toggleSidebar() {
-  const sb = document.getElementById("sidebar");
-  sb.style.display = sb.style.display === "block" ? "none" : "block";
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
 }
 
 function focusDevice(id) {
   const el = document.querySelector(`.device[data-id="${id}"]`);
-  if (el) el.scrollIntoView({behavior: "smooth", block: "center"});
+  if (el) {
+    el.scrollIntoView({behavior: "smooth", block: "center", inline: "center"});
+    toggleSidebar();
+  }
 }
 
-async function refreshDevices() {
-  await loadDevices();
-}
+async function refreshDevices() { await loadDevices(); }
 
 function logout() {
   tokenId = null;
