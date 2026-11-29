@@ -178,7 +178,7 @@ function renderMap() {
   devices.forEach((dev, idx) => {
     const el = document.createElement("div");
     el.className = "device " + getStatus(dev);
-    el.innerHTML = "💡<div class='name'>" + (dev.name || "Thiết bị") + "</div>";
+    el.innerHTML = "💡<div class='name'>" + (dev.name || "Thiết bị") + "</div>"el.onclick = () => toggleDevice(dev);;
     const pos = positions[dev.id] || {x: 40 + (idx % 6) * 70, y: 40 + Math.floor(idx / 6) * 90};
     el.style.left = pos.x + "px";
     el.style.top = pos.y + "px";
