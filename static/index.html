@@ -80,37 +80,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
 let tokenId = null;
 let devices = [];
 let positions = JSON.parse(localStorage.getItem("hunonic_positions") || "{}");
-async function toggleDevice(dev) {
-  const current = getStatus(dev);
-  if (current === "offline") {
-    alert("Thiết bị đang offline");
-    return;
-  }
-  const newAction = current === "on" ? 2 : 1; // 1=on, 2=off (đơn kênh)
-  const payload = {
-    topicsub: dev.topicsub,
-    key: dev.key,
-    iv: dev.iv,
-    user_id: dev.user_id || dev.owner_id,
-    root_type: dev.root_type || "wsdatic3v",
-    action: newAction
-  };
-  try {
-    const res = await fetch("/api/control", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(payload)
-    });
-    const result = await res.json();
-    if (result.status) {
-      setTimeout(loadDevices, 1500); // làm mới sau 1.5s
-    } else {
-      alert("Lỗi: " + (result.message || "Không gửi được lệnh"));
-    }
-  } catch (e) {
-    alert("Lỗi kết nối: " + e.message);
-  }
-}
+
 async function login() {
   const phone = document.getElementById("phone").value.trim();
   const password = document.getElementById("password").value;
@@ -178,7 +148,7 @@ function renderMap() {
   devices.forEach((dev, idx) => {
     const el = document.createElement("div");
     el.className = "device " + getStatus(dev);
-    el.innerHTML = "💡<div class='name'>" + (dev.name || "Thiết bị") + "</div>"el.onclick = () => toggleDevice(dev);;
+    el.innerHTML = "💡<div class='name'>" + (dev.name || "Thiết bị") + "</div>";
     const pos = positions[dev.id] || {x: 40 + (idx % 6) * 70, y: 40 + Math.floor(idx / 6) * 90};
     el.style.left = pos.x + "px";
     el.style.top = pos.y + "px";
