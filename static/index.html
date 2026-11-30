@@ -6,18 +6,18 @@
 <title>Hunonic Map</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #1a1a1a; overflow: hidden; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #1a1a1a; }
 .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; }
 .login-box { background: white; padding: 32px 24px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
 .login-box h1 { text-align: center; margin-bottom: 28px; font-size: 26px; }
 .login-box input { width: 100%; padding: 16px; margin-bottom: 16px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 16px; }
-.login-box button { width: 100%; padding: 16px; background: #667eea; color: white; border: none; border-radius: 12px; font-size: 17px; font-weight: 600; }
-.error { color: #e53e3e; text-align: center; margin-top: 12px; font-size: 14px; }
+.login-box button { width: 100%; padding: 16px; background: #667eea; color: white; border: none; border-radius: 12px; font-size: 17px; font-weight: 600; cursor: pointer; }
+.error { color: #e53e3e; text-align: center; margin-top: 12px; font-size: 14px; min-height: 20px; }
 
 .app { display: none; height: 100vh; flex-direction: column; }
-.header { background: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 10; }
+.header { background: white; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.1); z-index: 10; flex-wrap: wrap; gap: 8px; }
 .header h2 { font-size: 18px; font-weight: 700; }
-.header-actions { display: flex; gap: 8px; }
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .header-actions button, .header-actions label { padding: 10px 14px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
 .btn-upload { background: #edf2f7; color: #2d3748; }
 .btn-list { background: #48bb78; color: white; }
@@ -27,7 +27,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
 .map-container { flex: 1; position: relative; overflow: auto; background: #e2e8f0; -webkit-overflow-scrolling: touch; }
 .map { position: relative; width: 100%; min-height: 100%; background-size: contain; background-repeat: no-repeat; background-position: top center; }
 
-.device { position: absolute; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); border: 3px solid white; user-select: none; touch-action: none; }
+.device { position: absolute; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); border: 3px solid white; user-select: none; }
 .device.on { background: #48bb78; }
 .device.off { background: #f56565; }
 .device.offline { background: #a0aec0; }
@@ -48,7 +48,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
     <h1>🏠 Hunonic Map</h1>
     <input type="tel" id="phone" placeholder="Số điện thoại Hunonic" />
     <input type="password" id="password" placeholder="Mật khẩu" />
-    <button onclick="login()">Đăng nhập</button>
+    <button id="loginBtn">Đăng nhập</button>
     <div class="error" id="error"></div>
   </div>
 </div>
@@ -59,17 +59,17 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
     <div class="header-actions">
       <label class="btn-upload">
         📷 Tải bản đồ
-        <input type="file" id="mapUpload" accept="image/*" onchange="uploadMap(event)" style="display:none">
+        <input type="file" id="mapUpload" accept="image/*" style="display:none">
       </label>
-      <button class="btn-list" onclick="toggleSidebar()">Danh sách</button>
-      <button class="btn-refresh" onclick="refreshDevices()">↻</button>
-      <button class="btn-logout" onclick="logout()">Thoát</button>
+      <button class="btn-list" id="btnList">Danh sách</button>
+      <button class="btn-refresh" id="btnRefresh">↻</button>
+      <button class="btn-logout" id="btnLogout">Thoát</button>
     </div>
   </div>
   <div class="map-container">
     <div class="map" id="map"></div>
   </div>
-  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+  <div class="overlay" id="overlay"></div>
   <div class="sidebar" id="sidebar">
     <h3>Danh sách thiết bị</h3>
     <div id="deviceList"></div>
@@ -78,13 +78,25 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
 
 <script>
 let tokenId = null;
+let userId = null;
 let devices = [];
 let positions = JSON.parse(localStorage.getItem("hunonic_positions") || "{}");
+
+document.getElementById("loginBtn").addEventListener("click", login);
+document.getElementById("mapUpload").addEventListener("change", uploadMap);
+document.getElementById("btnList").addEventListener("click", toggleSidebar);
+document.getElementById("btnRefresh").addEventListener("click", refreshDevices);
+document.getElementById("btnLogout").addEventListener("click", logout);
+document.getElementById("overlay").addEventListener("click", toggleSidebar);
 
 async function login() {
   const phone = document.getElementById("phone").value.trim();
   const password = document.getElementById("password").value;
   const err = document.getElementById("error");
+  if (!phone || !password) {
+    err.textContent = "Vui lòng nhập đủ số điện thoại và mật khẩu";
+    return;
+  }
   err.textContent = "Đang đăng nhập...";
   try {
     const res = await fetch("/api/login", {
@@ -95,7 +107,9 @@ async function login() {
     const data = await res.json();
     if (data.status && data.data && data.data.token_id) {
       tokenId = data.data.token_id;
+      userId = data.data.id || data.data.user_id || data.data.uid || null;
       localStorage.setItem("hunonic_token", tokenId);
+      if (userId) localStorage.setItem("hunonic_user_id", userId);
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("app").style.display = "flex";
       await loadDevices();
@@ -122,7 +136,14 @@ async function loadDevices() {
       homes.forEach(home => {
         (home.rooms || []).forEach(room => {
           (room.devices || []).forEach(d => {
-            devices.push({...d, room_name: room.name, home_name: home.name});
+            // Giữ nguyên toàn bộ field gốc từ API
+            devices.push({
+              ...d,
+              room_name: room.name,
+              home_name: home.name,
+              // fallback user_id nếu device không có
+              user_id: d.user_id || d.owner_id || d.uid || userId
+            });
           });
         });
       });
@@ -148,12 +169,12 @@ function renderMap() {
   devices.forEach((dev, idx) => {
     const el = document.createElement("div");
     el.className = "device " + getStatus(dev);
-    el.innerHTML = "💡<div class='name'>" + (dev.name || "Thiết bị") + "</div>";el.onclick = () => toggleDevice(dev);
+    el.innerHTML = "💡<div class='name'>" + (dev.name || "Thiết bị") + "</div>";
     const pos = positions[dev.id] || {x: 40 + (idx % 6) * 70, y: 40 + Math.floor(idx / 6) * 90};
     el.style.left = pos.x + "px";
     el.style.top = pos.y + "px";
     el.dataset.id = dev.id;
-    el.onclick = () => toggleDevice(dev);
+    el.addEventListener("click", () => toggleDevice(dev));
     makeDraggable(el);
     map.appendChild(el);
   });
@@ -164,11 +185,14 @@ function renderList() {
   list.innerHTML = devices.map(d => {
     const st = getStatus(d);
     const color = st === "on" ? "#48bb78" : st === "off" ? "#f56565" : "#a0aec0";
-    return `<div class="device-list-item" onclick="focusDevice('${d.id}')">
+    return `<div class="device-list-item" data-id="${d.id}">
       <span class="status-dot" style="background:${color}"></span>
       <div>${d.name || "Không tên"}<br><small style="color:#718096">${d.room_name || ""}</small></div>
     </div>`;
   }).join("");
+  list.querySelectorAll(".device-list-item").forEach(item => {
+    item.addEventListener("click", () => focusDevice(item.dataset.id));
+  });
 }
 
 async function toggleDevice(dev) {
@@ -177,15 +201,41 @@ async function toggleDevice(dev) {
     alert("Thiết bị đang offline");
     return;
   }
-  const newAction = current === "on" ? 2 : 1;
+
+  // Kiểm tra các field bắt buộc
+  const topicsub = dev.topicsub || dev.topic_sub || dev.topic;
+  const key = dev.key;
+  const iv = dev.iv;
+  const uid = dev.user_id || userId || localStorage.getItem("hunonic_user_id");
+
+  const missing = [];
+  if (!topicsub) missing.push("topicsub");
+  if (!key) missing.push("key");
+  if (!iv) missing.push("iv");
+  if (!uid) missing.push("user_id");
+
+  if (missing.length > 0) {
+    alert("Thiếu thông tin điều khiển: " + missing.join(", ") + "\n\nThiết bị này có thể không hỗ trợ điều khiển trực tiếp qua app.");
+    return;
+  }
+
+  // Tính action theo kênh (nếu có)
+  let action = current === "on" ? 2 : 1;
+  const channel = parseInt(dev.index_in_root || dev.channel || 1);
+  if (channel > 1) {
+    // Công tắc nhiều kênh: BẬT = 2N-1, TẮT = 2N
+    action = current === "on" ? (2 * channel) : (2 * channel - 1);
+  }
+
   const payload = {
-    topicsub: dev.topicsub,
-    key: dev.key,
-    iv: dev.iv,
-    user_id: dev.user_id || dev.owner_id,
+    topicsub: topicsub,
+    key: key,
+    iv: iv,
+    user_id: uid,
     root_type: dev.root_type || "wsdatic3v",
-    action: newAction
+    action: action
   };
+
   try {
     const res = await fetch("/api/control", {
       method: "POST",
@@ -194,12 +244,12 @@ async function toggleDevice(dev) {
     });
     const result = await res.json();
     if (result.status) {
-      setTimeout(loadDevices, 1200);
+      setTimeout(loadDevices, 1500);
     } else {
       alert("Lỗi: " + (result.message || "Không gửi được lệnh"));
     }
   } catch (e) {
-    alert("Lỗi kết nối");
+    alert("Lỗi kết nối: " + e.message);
   }
 }
 
@@ -208,7 +258,7 @@ function makeDraggable(el) {
   const start = (clientX, clientY) => {
     isDown = true;
     startX = clientX; startY = clientY;
-    origX = parseInt(el.style.left); origY = parseInt(el.style.top);
+    origX = parseInt(el.style.left) || 0; origY = parseInt(el.style.top) || 0;
     el.style.zIndex = 100;
   };
   const move = (clientX, clientY) => {
@@ -257,50 +307,24 @@ function focusDevice(id) {
 }
 
 async function refreshDevices() { await loadDevices(); }
-async function toggleDevice(dev) {
-  const current = getStatus(dev);
-  if (current === "offline") {
-    alert("Thiết bị đang offline");
-    return;
-  }
-  const newAction = current === "on" ? 2 : 1; // 1=on, 2=off (đơn kênh)
-  const payload = {
-    topicsub: dev.topicsub,
-    key: dev.key,
-    iv: dev.iv,
-    user_id: dev.user_id || dev.owner_id,
-    root_type: dev.root_type || "wsdatic3v",
-    action: newAction
-  };
-  try {
-    const res = await fetch("/api/control", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(payload)
-    });
-    const result = await res.json();
-    if (result.status) {
-      setTimeout(loadDevices, 1500); // làm mới sau 1.5s
-    } else {
-      alert("Lỗi: " + (result.message || "Không gửi được lệnh"));
-    }
-  } catch (e) {
-    alert("Lỗi kết nối: " + e.message);
-  }
-}
+
 function logout() {
   tokenId = null;
+  userId = null;
   localStorage.removeItem("hunonic_token");
+  localStorage.removeItem("hunonic_user_id");
   document.getElementById("app").style.display = "none";
   document.getElementById("loginScreen").style.display = "flex";
 }
 
 window.onload = () => {
   const savedToken = localStorage.getItem("hunonic_token");
+  const savedUserId = localStorage.getItem("hunonic_user_id");
   const savedMap = localStorage.getItem("hunonic_map");
   if (savedMap) document.getElementById("map").style.backgroundImage = `url(${savedMap})`;
   if (savedToken) {
     tokenId = savedToken;
+    userId = savedUserId;
     document.getElementById("loginScreen").style.display = "none";
     document.getElementById("app").style.display = "flex";
     loadDevices();
